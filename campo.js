@@ -53,7 +53,8 @@ function panorama(){
 function levels(){
  if(local){$('resolution').replaceChildren(new Option('Local · 8K',0));$('resolution').disabled=true;return}
  const s=data.scenes[+$('scene').value];
- $('resolution').replaceChildren(...s.levels.map((l,i)=>new Option((i?'Detalle · ':'Ligera · ')+l.width+' px',i)));
+ // Siempre la máxima resolución nativa.
+ const i=s.levels.length-1;$('resolution').replaceChildren(new Option('Nativa · '+s.levels[i].width+' px',i));$('resolution').disabled=true;
 }
 // Inversa de la rotación de geocampo.py. La posición de PSV se expresa en radianes.
 function headingAt(pos){
@@ -137,8 +138,8 @@ async function change(){
  const pos=v.getPosition(),zoom=v.getZoomLevel();
  $('scene').disabled=$('resolution').disabled=true;
  try{if(local)await localScene(data.scenes[+$('scene').value].key);await v.setPanorama(panorama(),{...pos,zoom,transition:false});compass();message('')}
- catch{message('No se pudo cargar la vista. Prueba el modo Ligera.')}
- finally{$('scene').disabled=false;$('resolution').disabled=local}
+ catch{message('No se pudo cargar la vista. Vuelve a cargar la página.')}
+ finally{$('scene').disabled=false}
 }
 async function capture(){
  v.renderer.render();
